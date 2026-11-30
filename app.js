@@ -4,7 +4,7 @@
 // ---------- Dados ----------
 const KEY = 'construtora-jr-v1';
 // Versão do app — ao publicar mudanças, aumente aqui, no version.json e nos ?v= do index.html
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.17.1';
 // link público do app (é ele que o WhatsApp mostra com o card da logo).
 // O ?abrir=app faz o WhatsApp buscar o card de novo, em vez da prévia antiga sem imagem guardada para o link puro.
 const LINK_APP = 'https://teccelia2001-ux.github.io/construcao-jr/?abrir=app';
@@ -2028,6 +2028,7 @@ if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.path
 // INSTALAR COMO APLICATIVO (tela cheia, sem barra do navegador)
 // =====================================================
 const modoApp = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
+const ehIPad = () => /iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 const ehIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 const navInterno = () => /FBAN|FBAV|Instagram|Line\/|WhatsApp/i.test(navigator.userAgent); // navegadores dentro de outros apps
 let pedidoInstalar = null;
@@ -2072,7 +2073,7 @@ actions.instalarApp = async () => {
       <li>Escolha <b>Abrir no navegador</b> (Chrome ou Safari).</li><li>Lá, toque em <b>Instalar app</b>.</li></ol>`;
   } else if (ehIOS()) {
     passos = `<ol class="passos"><li>Abra o link no <b>Safari</b>.</li>
-      <li>Toque no botão <b>Compartilhar</b> <span class="kbd">⬆️</span> (embaixo da tela).</li>
+      <li>Toque no botão <b>Compartilhar</b> <span class="kbd">⬆️</span> (${ehIPad() ? 'no alto da tela, ao lado do endereço' : 'embaixo da tela'}).</li>
       <li>Role e toque em <b>Adicionar à Tela de Início</b>.</li>
       <li>Toque em <b>Adicionar</b>. O ícone da JR Construções aparece na tela inicial.</li></ol>`;
   } else if (/Android/i.test(navigator.userAgent)) {

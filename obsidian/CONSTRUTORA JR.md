@@ -3,7 +3,7 @@ projeto: CONSTRUTORA JR
 empresa: JR Construções
 slogan: Sua obra em boas mãos
 status: em uso
-versao: 1.17.0
+versao: 1.17.1
 atualizado: 2026-11-30
 link: https://teccelia2001-ux.github.io/construcao-jr/
 repositorio: https://github.com/teccelia2001-ux/construcao-jr
@@ -24,9 +24,9 @@ tags:
 > - **Link do app:** https://teccelia2001-ux.github.io/construcao-jr/
 > - **Link para enviar no WhatsApp (com o card da logo):** https://teccelia2001-ux.github.io/construcao-jr/?abrir=app
 > - **Código (GitHub):** https://github.com/teccelia2001-ux/construcao-jr
-> - **Versão atual:** `v1.17.0` (2026-11-30)
+> - **Versão atual:** `v1.17.1` (2026-11-30)
 > - **Banco de dados:** Supabase. Entrada com **e-mail e senha**.
-> - Funciona no **celular, tablet e computador**, e também **offline**.
+> - Funciona no **celular, iPad/tablet e computador**, e também **offline**.
 
 ## 📋 Solicitação original
 
@@ -209,6 +209,7 @@ Criar um app para a construtora com **uma aba para cada item**:
 | 1.16.0 | **Card com a logo** que abre o app: aparece ao enviar o link pelo WhatsApp, em Configurações → Acesso pelo celular (com botão **Compartilhar link**) e no topo desta nota |
 | 1.16.1 | Link para compartilhar passa a ser `…/construcao-jr/?abrir=app`, para o WhatsApp mostrar o card com a logo (o link puro tinha uma prévia antiga, sem imagem) |
 | 1.17.0 | **Vídeo tutorial**: o botão ❓ Tutorial abre "Vídeo tutorial" (o app inteiro em ~7 min, com capítulos) e "Passo a passo desta tela", no mesmo padrão do sistema de programação |
+| 1.17.1 | **Testado no iPad** (mini, 10ª geração, Pro 11 e Pro 13, em pé, deitado e em tela dividida): botões Salvar/Cancelar sempre à vista nos painéis compridos, vídeo tutorial com largura toda no iPad em pé, botão Tutorial sem cobrir o total do orçamento, instrução de instalar com o Compartilhar no alto da tela |
 
 ## 📌 Pendências e ideias
 
