@@ -1,4 +1,6 @@
 import { ThreeCanvas } from '@remotion/three';
+import { useMemo } from 'react';
+import { Shape } from 'three';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 
 const COLS = 7;
@@ -36,7 +38,15 @@ export function Obra3D({ largura, altura, montado = false, deslocX = 3.2 }) {
   const flutua = Math.sin(frame / 30) * 0.1;
   const telhado = montado ? 1 : spring({ frame: frame - 6 - TIJOLOS.length * 1.4 - 6, fps, config: { damping: 13, mass: 1.1 } });
   const larg = COLS * (TIJOLO[0] + 0.06) + 0.9;
-  const topo = LINS * (TIJOLO[1] + 0.05) - 1.3;
+  const topo = LINS * (TIJOLO[1] + 0.05) - 1.3 - TIJOLO[1] / 2;
+  // telhado de duas águas: cada água vai da beirada até a cumeeira no meio
+  const INCL = 0.55; // subida por unidade de largura
+  const RAMPA = Math.hypot(larg / 2, (INCL * larg) / 2);
+  const EMPENA = useMemo(() => {
+    const f = new Shape();
+    f.moveTo(-larg / 2 + 0.15, 0); f.lineTo(larg / 2 - 0.15, 0); f.lineTo(0, (INCL * larg) / 2 - 0.05); f.closePath();
+    return f;
+  }, [larg]);
 
   return (
     <ThreeCanvas width={largura} height={altura} camera={{ position: [0, 0.6, 16], fov: 38 }} flat>
@@ -61,10 +71,15 @@ export function Obra3D({ largura, altura, montado = false, deslocX = 3.2 }) {
           );
         })}
         {/* telhado: duas águas prateadas que descem do alto */}
-        <group position={[0, topo + 0.95 + (1 - telhado) * 7, 0]}>
+        <group position={[0, topo + (1 - telhado) * 7, 0]}>
+          {/* empena: o triângulo de parede sob o telhado */}
+          <mesh position={[0, 0, -TIJOLO[2] / 2]}>
+            <extrudeGeometry args={[EMPENA, { depth: TIJOLO[2], bevelEnabled: false }]} />
+            <meshStandardMaterial color="#1d4ed8" roughness={0.5} />
+          </mesh>
           {[-1, 1].map((lado) => (
-            <mesh key={lado} position={[lado * (larg / 4 - 0.05), 0, 0]} rotation={[0, 0, -lado * 0.5]}>
-              <boxGeometry args={[larg / 2 + 0.55, 0.2, 1.4]} />
+            <mesh key={lado} position={[lado * (larg / 4), INCL * (larg / 4) + 0.12, 0]} rotation={[0, 0, -lado * Math.atan(INCL)]}>
+              <boxGeometry args={[RAMPA + 0.5, 0.2, 1.5]} />
               <meshStandardMaterial color="#cbd5e1" roughness={0.3} metalness={0.6} />
             </mesh>
           ))}
