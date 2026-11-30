@@ -3,8 +3,8 @@ projeto: CONSTRUTORA JR
 empresa: JR Construções
 slogan: Sua obra em boas mãos
 status: em uso
-versao: 1.16.1
-atualizado: 2026-11-23
+versao: 1.17.0
+atualizado: 2026-11-30
 link: https://teccelia2001-ux.github.io/construcao-jr/
 repositorio: https://github.com/teccelia2001-ux/construcao-jr
 branch: claude/happy-gauss-jjrtqt
@@ -24,7 +24,7 @@ tags:
 > - **Link do app:** https://teccelia2001-ux.github.io/construcao-jr/
 > - **Link para enviar no WhatsApp (com o card da logo):** https://teccelia2001-ux.github.io/construcao-jr/?abrir=app
 > - **Código (GitHub):** https://github.com/teccelia2001-ux/construcao-jr
-> - **Versão atual:** `v1.16.1` (2026-11-23)
+> - **Versão atual:** `v1.17.0` (2026-11-30)
 > - **Banco de dados:** Supabase. Entrada com **e-mail e senha**.
 > - Funciona no **celular, tablet e computador**, e também **offline**.
 
@@ -116,7 +116,10 @@ Criar um app para a construtora com **uma aba para cada item**:
 
 ## ❓ Tutorial
 
-- [x] Botão **❓ Tutorial** no canto da tela, em todas as abas (e no editor de orçamento).
+- [x] Botão **❓ Tutorial** no canto da tela, em todas as abas (e no editor de orçamento). Igual ao sistema de programação, ele abre duas opções:
+  - **▶️ Vídeo tutorial:** todas as funções do app em cerca de 7 minutos, com narração, legendas e 15 capítulos. O capítulo da aba aberta aparece como **"esta tela"**, com o atalho **"Ir direto para…"**.
+  - **🧭 Passo a passo desta tela:** a lógica da aba e as ferramentas, praticando no próprio app (os itens abaixo).
+- [x] O vídeo fica em `tutorial/tutorial-construtora.mp4` e é feito pela pasta `video-tutorial/` (Remotion, voz neural Francisca, telas do app com dados de demonstração). Para refazer, siga o `video-tutorial/README.md`.
 - [x] Cada passo **ilumina** um ponto da tela e explica o que é e **de onde vem o número**.
 - [x] Alguns passos pedem uma ação (ex.: tocar num filtro, abrir a ficha) e avançam sozinhos quando a pessoa faz.
 - [x] Para o **visualizador**, o tutorial de cada aba abre sozinho na primeira visita.
@@ -205,6 +208,7 @@ Criar um app para a construtora com **uma aba para cada item**:
 | 1.15.0 | **Tutorial das ferramentas**: o botão ❓ Tutorial abre um menu com a lógica da aba e a lista de ferramentas; cada ferramenta ensina a usar, campo por campo |
 | 1.16.0 | **Card com a logo** que abre o app: aparece ao enviar o link pelo WhatsApp, em Configurações → Acesso pelo celular (com botão **Compartilhar link**) e no topo desta nota |
 | 1.16.1 | Link para compartilhar passa a ser `…/construcao-jr/?abrir=app`, para o WhatsApp mostrar o card com a logo (o link puro tinha uma prévia antiga, sem imagem) |
+| 1.17.0 | **Vídeo tutorial**: o botão ❓ Tutorial abre "Vídeo tutorial" (o app inteiro em ~7 min, com capítulos) e "Passo a passo desta tela", no mesmo padrão do sistema de programação |
 
 ## 📌 Pendências e ideias
 
@@ -221,7 +225,9 @@ Criar um app para a construtora com **uma aba para cada item**:
 - Arquivos principais:
   - `index.html`: a página do app.
   - `app.js`: toda a lógica.
-  - `tutorial.js`: o passo a passo do botão ❓ Tutorial de cada aba.
+  - `tutorial.js`: o botão ❓ Tutorial: o menu, o player do vídeo e o passo a passo de cada aba.
+  - `tutorial/`: o vídeo tutorial, a capa e os capítulos.
+  - `video-tutorial/`: o projeto que gera o vídeo (roteiro, capturas, voz, cenas).
   - `styles.css`: o visual.
   - `manifest.json`: configuração do app instalado.
   - `sw.js`: modo offline.

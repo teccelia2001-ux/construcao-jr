@@ -1,0 +1,25 @@
+{
+  "name": "video-tutorial-construtora-jr",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vídeo tutorial do app da JR Construções (Remotion).",
+  "type": "module",
+  "scripts": {
+    "capturar": "node captura/capturar.mjs",
+    "voz": "node scripts/gerar-voz.mjs",
+    "trilha": "node scripts/gerar-trilha.mjs",
+    "capitulos": "node scripts/capitulos.mjs",
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx Tutorial out/tutorial-construtora.mp4 --codec h264 --crf 26"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "5.2.6",
+    "@react-three/fiber": "9.3.0",
+    "@remotion/cli": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.547",
+    "three": "0.180.0"
+  }
+}

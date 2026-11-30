@@ -1,0 +1,102 @@
+{
+  "duracao": 412,
+  "capitulos": [
+    {
+      "titulo": "Início",
+      "inicio": 0,
+      "abas": []
+    },
+    {
+      "titulo": "Como o app funciona",
+      "inicio": 13,
+      "abas": [
+        "config"
+      ]
+    },
+    {
+      "titulo": "Entrar no app",
+      "inicio": 39.8,
+      "abas": []
+    },
+    {
+      "titulo": "O topo e as abas",
+      "inicio": 54.3,
+      "abas": []
+    },
+    {
+      "titulo": "Obras",
+      "inicio": 73.3,
+      "abas": [
+        "agenda"
+      ]
+    },
+    {
+      "titulo": "Faturamento",
+      "inicio": 123.3,
+      "abas": [
+        "faturamento"
+      ]
+    },
+    {
+      "titulo": "Vale",
+      "inicio": 152.3,
+      "abas": [
+        "combustivel"
+      ]
+    },
+    {
+      "titulo": "Orçamentos",
+      "inicio": 178.9,
+      "abas": [
+        "orcamentos"
+      ]
+    },
+    {
+      "titulo": "Funcionários",
+      "inicio": 227,
+      "abas": [
+        "equipe"
+      ]
+    },
+    {
+      "titulo": "Pagamentos",
+      "inicio": 252.9,
+      "abas": [
+        "funcionarios"
+      ]
+    },
+    {
+      "titulo": "Gastos",
+      "inicio": 290,
+      "abas": [
+        "gastos"
+      ]
+    },
+    {
+      "titulo": "Empreitada",
+      "inicio": 314.6,
+      "abas": [
+        "empreitadas"
+      ]
+    },
+    {
+      "titulo": "Todas as cidades",
+      "inicio": 330.1,
+      "abas": [
+        "cidades"
+      ]
+    },
+    {
+      "titulo": "Configurações e acessos",
+      "inicio": 349.6,
+      "abas": [
+        "config"
+      ]
+    },
+    {
+      "titulo": "Onde pedir ajuda",
+      "inicio": 388.5,
+      "abas": []
+    }
+  ]
+}

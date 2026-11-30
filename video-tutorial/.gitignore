@@ -1,0 +1,6 @@
+node_modules/
+out/
+public/voz/*.mp3
+public/voz/*.txt
+public/telas/*.png
+public/trilha.wav

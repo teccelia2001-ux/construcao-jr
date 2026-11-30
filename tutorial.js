@@ -965,7 +965,8 @@
   raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-label', 'Tutorial');
   raiz.innerHTML = '<div class="tut-foco"></div><div class="tut-escuro"></div><div class="tut-cartao"></div>';
   const botao = document.createElement('button');
-  botao.type = 'button'; botao.className = 'tut-botao'; botao.textContent = '❓ Tutorial'; botao.title = 'Passo a passo desta aba';
+  botao.type = 'button'; botao.className = 'tut-botao'; botao.textContent = '❓ Tutorial'; botao.title = 'Vídeo tutorial e passo a passo desta aba';
+  botao.setAttribute('aria-expanded', 'false');
   document.body.append(raiz, botao);
   const foco = raiz.querySelector('.tut-foco'), escuro = raiz.querySelector('.tut-escuro'), cartao = raiz.querySelector('.tut-cartao');
 
@@ -1000,6 +1001,7 @@
   function iniciar(passos, extra) {
     if (tut) parar();
     tut = { chave: chaveAtual(), aba, passos: passos.filter(p => !p.soAdmin || ehAdmin()), i: 0, ...extra };
+    if (typeof fecharPop === 'function') fecharPop();
     cartao.classList.remove('tut-menu');
     raiz.hidden = false; botao.hidden = true;
     ir(0);
@@ -1113,7 +1115,93 @@
     else if (acao === 'voltar') ir(tut.i - 1);
     else ir(tut.i + 1);
   });
-  botao.addEventListener('click', abrirMenu);
+  // ---------------------------------------------------------------- Menu do botão e vídeo tutorial
+  // Igual ao sistema de programação: o botão abre "Vídeo tutorial" (o app inteiro, com capítulos)
+  // e "Passo a passo desta tela" (a lógica da aba e as ferramentas, praticando no próprio app).
+  const VIDEO = 'tutorial/tutorial-construtora.mp4';
+  const CAPA = 'tutorial/tutorial-capa.jpg';
+  let capitulos = null; // tutorial/capitulos.json (gerado em video-tutorial/)
+  const lerCapitulos = () => capitulos ? Promise.resolve(capitulos)
+    : fetch('tutorial/capitulos.json?v=' + APP_VERSION).then(r => r.json()).then(d => (capitulos = d)).catch(() => ({ duracao: 420, capitulos: [] }));
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const abaDoVideo = () => (chaveAtual() === 'orcEditor' ? 'orcamentos' : aba);
+
+  const pop = document.createElement('div');
+  pop.className = 'tut-pop'; pop.hidden = true; pop.setAttribute('role', 'menu');
+  document.body.append(pop);
+  // o vídeo só entra no menu quando o arquivo existe no site (pode estar sendo publicado)
+  let temVideo = null;
+  const conferirVideo = () => temVideo !== null ? Promise.resolve(temVideo)
+    : fetch(VIDEO, { method: 'HEAD', cache: 'no-store' }).then(r => (temVideo = r.ok)).catch(() => false);
+  function abrirPop() {
+    Promise.all([lerCapitulos(), conferirVideo()]).then(([d, ok]) => {
+      pop.innerHTML = `${ok ? `
+        <button type="button" role="menuitem" data-pop="video"><span class="tut-pop-ic">▶️</span><span><b>Vídeo tutorial</b><small>Todas as funções do app, em cerca de ${Math.max(1, Math.round(d.duracao / 60))} minutos</small></span></button>` : ''}
+        <button type="button" role="menuitem" data-pop="passo"><span class="tut-pop-ic">🧭</span><span><b>Passo a passo desta tela</b><small>Pratique aqui mesmo, com dicas em cada botão</small></span></button>`;
+      pop.hidden = false; botao.setAttribute('aria-expanded', 'true');
+    });
+  }
+  const fecharPop = () => { pop.hidden = true; botao.setAttribute('aria-expanded', 'false'); };
+  botao.addEventListener('click', () => (pop.hidden ? abrirPop() : fecharPop()));
+  pop.addEventListener('click', e => {
+    const b = e.target.closest('[data-pop]');
+    if (!b) return;
+    fecharPop();
+    if (b.dataset.pop === 'video') abrirVideo(); else abrirMenu();
+  });
+  document.addEventListener('mousedown', e => { if (!pop.hidden && !pop.contains(e.target) && !botao.contains(e.target)) fecharPop(); });
+  document.addEventListener('touchstart', e => { if (!pop.hidden && !pop.contains(e.target) && !botao.contains(e.target)) fecharPop(); }, { passive: true });
+
+  // Player: o vídeo começa do início; o capítulo da aba aberta fica em destaque, a um toque.
+  const vt = document.createElement('div');
+  vt.className = 'vt-fundo'; vt.hidden = true;
+  vt.innerHTML = `<div class="vt-janela" role="dialog" aria-label="Vídeo tutorial do app">
+      <div class="vt-topo"><h3>Vídeo tutorial do app</h3><button type="button" class="icon-btn" data-vt="fechar" aria-label="Fechar">✕</button></div>
+      <div class="vt-corpo">
+        <div class="vt-video"><video controls playsinline preload="metadata" poster="${CAPA}"></video><button type="button" class="vt-atalho" hidden></button></div>
+        <ol class="vt-capitulos" aria-label="Capítulos do vídeo"></ol>
+      </div></div>`;
+  document.body.append(vt);
+  const video = vt.querySelector('video'), listaCap = vt.querySelector('.vt-capitulos'), atalho = vt.querySelector('.vt-atalho');
+  let desta = -1;
+  function abrirVideo() {
+    lerCapitulos().then(d => {
+      const caps = d.capitulos;
+      desta = caps.findIndex(c => (c.abas || []).includes(abaDoVideo()));
+      listaCap.innerHTML = caps.map((c, i) => `<li><button type="button" data-cap="${i}" class="${i === desta ? 'desta' : ''}">
+        <span class="vt-tempo">${mmss(c.inicio)}</span><span class="vt-titulo">${esc(c.titulo)}</span>${i === desta ? '<span class="vt-selo">esta tela</span>' : ''}</button></li>`).join('');
+      if (!video.getAttribute('src')) video.src = VIDEO;
+      vt.hidden = false; botao.hidden = true;
+      document.body.classList.add('vt-aberto');
+      marcarAtual();
+      video.play().catch(() => {}); // o navegador pode exigir um toque para tocar com som
+    });
+  }
+  function fecharVideo() {
+    video.pause(); vt.hidden = true; document.body.classList.remove('vt-aberto'); atualizarBotao();
+  }
+  function irCapitulo(i) {
+    if (!capitulos?.capitulos[i]) return;
+    video.currentTime = capitulos.capitulos[i].inicio;
+    video.play().catch(() => {});
+  }
+  function marcarAtual() {
+    const caps = capitulos?.capitulos || [];
+    const t = video.currentTime || 0;
+    const atual = caps.reduce((a, c, i) => (t >= c.inicio - 0.2 ? i : a), 0);
+    listaCap.querySelectorAll('button').forEach((b, i) => b.classList.toggle('ativo', i === atual));
+    atalho.hidden = desta < 0 || atual === desta;
+    if (desta >= 0) atalho.innerHTML = `▶ Ir direto para <b>${esc(caps[desta].titulo)}</b>, a tela em que você está`;
+  }
+  video.addEventListener('timeupdate', marcarAtual);
+  atalho.addEventListener('click', () => irCapitulo(desta));
+  listaCap.addEventListener('click', e => { const b = e.target.closest('[data-cap]'); if (b) irCapitulo(+b.dataset.cap); });
+  vt.addEventListener('click', e => { if (e.target.closest('[data-vt="fechar"]')) fecharVideo(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!vt.hidden) fecharVideo();
+    else if (!pop.hidden) fecharPop();
+  });
 
   // Passo com ação: quando a pessoa toca no ponto pedido, comemora e avança sozinho.
   document.addEventListener('click', e => {
@@ -1142,17 +1230,19 @@
   // visualizador, o tutorial de cada aba abre sozinho na primeira visita.
   let ultimaChave = null, abrirAuto = null;
   function atualizarBotao() {
-    botao.hidden = !!tut || !POR_ABA[chaveAtual()] || document.body.classList.contains('sem-login');
+    botao.hidden = !!tut || !vt.hidden || !POR_ABA[chaveAtual()] || document.body.classList.contains('sem-login');
+    if (botao.hidden) fecharPop();
   }
   window.tutAoDesenhar = () => {
     const chave = chaveAtual();
     // trocou de aba: fecha (a ferramenta de orçamento continua ao abrir o editor)
     if (tut && (tut.ferramenta ? tut.aba !== aba : tut.chave !== chave)) sair();
+    if (chave !== ultimaChave) fecharPop();
     atualizarBotao();
     if (chave === ultimaChave) return;
     ultimaChave = chave;
     clearTimeout(abrirAuto);
-    if (usuario && !ehAdmin() && POR_ABA[chave] && !lerVisto(chave)) abrirAuto = setTimeout(() => { if (!tut && chaveAtual() === chave) iniciar(POR_ABA[chave]); }, 700);
+    if (usuario && !ehAdmin() && POR_ABA[chave] && !lerVisto(chave)) abrirAuto = setTimeout(() => { if (!tut && pop.hidden && vt.hidden && chaveAtual() === chave) iniciar(POR_ABA[chave]); }, 700);
   };
   window.tutAoDesenhar();
 })();
